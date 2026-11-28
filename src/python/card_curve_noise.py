@@ -9,7 +9,7 @@ import spells.cache
 import card_curves
 import utils
 
-DRAFT_BOOT_REPLICATES = 200
+DRAFT_BOOT_REPLICATES = 1200
 DRAFT_BOOT_SEED = 1234
 
 
