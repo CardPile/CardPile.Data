@@ -1,92 +1,94 @@
-[
-    {
-        "set_code": "BLB",
-        "etag": "09ce7005bf2b52ce473eef46762aa269-25",
-        "digest": "4485ed378f36132545f30ceb0e388e98c5867a0b8ad1c2470214f49be3bf8349"
-    },
-    {
-        "set_code": "DFT",
-        "etag": "26901de9f4eeea3925cc71393279344d-25",
-        "digest": "7f2aa7088e6413d3ae5df0cb6288f01f8a4293bf2b11af8005f788885c49a06d"
-    },
-    {
-        "set_code": "DSK",
-        "etag": "fbedc6da3a2370fff9185a7b9d94a439-30",
-        "digest": "d74db76bec3eef7c8b5eb0334d6903a36253bc7a9d827d0953419c554c0b1227"
-    },
-    {
-        "set_code": "ECL",
-        "etag": "257b03c1698b5c137af1d0a188373c3c-16",
-        "digest": "dfd209c8e42d8ad959622a63c307ae1af7ecb6ddcab02079576b1f8c3e076eca"
-    },
-    {
-        "set_code": "EOE",
-        "etag": "f1e4870059a656c11b175d4dc4e6a676-17",
-        "digest": "03ed550e470dc55fd535cfb70f965359bbb7e9de026fe7e861bda60b649d7604"
-    },
-    {
-        "set_code": "FDN",
-        "etag": "7e39af8ed061e55023f701edde663bc9-23",
-        "digest": "df4e13756bf8e20face0bc21e1c593d8ca290dce2fbfb522f6e1d9f60fa9407e"
-    },
-    {
-        "set_code": "FIN",
-        "etag": "5fd76048baa94e79541b3043e07330c2-26",
-        "digest": "3fa42bdfe5254a2cc042827b44a4c2301f98fb38353ca27d68db501d01a885fb"
-    },
-    {
-        "set_code": "FRA",
-        "etag": "25d679d015c75f2ff4ca9e8ca45dea7e-15",
-        "digest": "1d7f04ee8f63ab4ec2525ebd35182178733ceaf677dfee3069b82b8060a0ae60"
-    },
-    {
-        "set_code": "HOB",
-        "etag": "9ad61ad97cad3f8bc11b8c3239094e6a-9",
-        "digest": "37ac81bd167acb5d0a5e3bd9e4b060c1423b1d9778f864f99da61b1c652bea6c"
-    },
-    {
-        "set_code": "MH3",
-        "etag": "4ae0b61c97f567c578bcfdaa738059a2-23",
-        "digest": "0cf9e335bc74b155af2f0f8a2c40126ddb740e77ef72a7fcb20f96c890f80740"
-    },
-    {
-        "set_code": "MKM",
-        "etag": "5b730b02b635ae3c6f6b7bfabf4d2fa7-27",
-        "digest": "8b6b57bb3d3c6779d4aa327210d7672910ab1802ce273f1c279464d27bee8ad9"
-    },
-    {
-        "set_code": "MSH",
-        "etag": "9488e698a1b90a8b80822bd3f5bfe7c3-13",
-        "digest": "ab7a1ce519ed92ae207376fb085ff415e61ecb6de15cf8ea30fa936c4e39dce1"
-    },
-    {
-        "set_code": "OTJ",
-        "etag": "82d2e8dca8f32f5cf53d24b81ab1cb7e-37",
-        "digest": "e5e14f7754a921411338a62e02c24b0d38e19eef639d6f5371b95b0635de25ad"
-    },
-    {
-        "set_code": "SOS",
-        "etag": "69891b4e4735070327c68bab2b461274-20",
-        "digest": "f3991cf87477bcb5b51fb8156dc9e868c2eedbfb2bfd4c7c9a93594376f4e3ed"
-    },
-    {
-        "set_code": "TDM",
-        "etag": "0d683718158cd14fb2e71cd19568c3f2-18",
-        "digest": "4e97bd5638feb1b3723f402c56156def045a424496bcc708aac76d0a541389fc"
-    },
-    {
-        "set_code": "TLA",
-        "etag": "9410ca65896b7e2b3d7453e72be65062-19",
-        "digest": "ce970ed6237cdbe0d2fb683015d3936a4a7f0d2e21b01ff602a0b759fe95a71a"
-    },
-    {
-        "set_code": "TMT",
-        "etag": "f235860efeba2772f55217fbdaab05bf-6",
-        "digest": "99a13b76387af70eb30881c25b50444f5eb428cad58264cb17518167a7955a7a"
-    },
-    {
-        "set_code": "TRK",
-        "etag": "f66efca5dddea1ac0fda2a17e445372d-5",
-        "digest": "1b8fa06d2ed4c166629fbf41bcd029ff9aebdb4d09c8857b04bd693ec2a19a38"
-    }
-]
+{
+    "premier": [
+        {
+            "set_code": "BLB",
+            "etag": "09ce7005bf2b52ce473eef46762aa269-25",
+            "digest": "4485ed378f36132545f30ceb0e388e98c5867a0b8ad1c2470214f49be3bf8349"
+        },
+        {
+            "set_code": "DFT",
+            "etag": "26901de9f4eeea3925cc71393279344d-25",
+            "digest": "7f2aa7088e6413d3ae5df0cb6288f01f8a4293bf2b11af8005f788885c49a06d"
+        },
+        {
+            "set_code": "DSK",
+            "etag": "fbedc6da3a2370fff9185a7b9d94a439-30",
+            "digest": "d74db76bec3eef7c8b5eb0334d6903a36253bc7a9d827d0953419c554c0b1227"
+        },
+        {
+            "set_code": "ECL",
+            "etag": "257b03c1698b5c137af1d0a188373c3c-16",
+            "digest": "dfd209c8e42d8ad959622a63c307ae1af7ecb6ddcab02079576b1f8c3e076eca"
+        },
+        {
+            "set_code": "EOE",
+            "etag": "f1e4870059a656c11b175d4dc4e6a676-17",
+            "digest": "03ed550e470dc55fd535cfb70f965359bbb7e9de026fe7e861bda60b649d7604"
+        },
+        {
+            "set_code": "FDN",
+            "etag": "7e39af8ed061e55023f701edde663bc9-23",
+            "digest": "df4e13756bf8e20face0bc21e1c593d8ca290dce2fbfb522f6e1d9f60fa9407e"
+        },
+        {
+            "set_code": "FIN",
+            "etag": "5fd76048baa94e79541b3043e07330c2-26",
+            "digest": "3fa42bdfe5254a2cc042827b44a4c2301f98fb38353ca27d68db501d01a885fb"
+        },
+        {
+            "set_code": "FRA",
+            "etag": "25d679d015c75f2ff4ca9e8ca45dea7e-15",
+            "digest": "1d7f04ee8f63ab4ec2525ebd35182178733ceaf677dfee3069b82b8060a0ae60"
+        },
+        {
+            "set_code": "HOB",
+            "etag": "9ad61ad97cad3f8bc11b8c3239094e6a-9",
+            "digest": "37ac81bd167acb5d0a5e3bd9e4b060c1423b1d9778f864f99da61b1c652bea6c"
+        },
+        {
+            "set_code": "MH3",
+            "etag": "4ae0b61c97f567c578bcfdaa738059a2-23",
+            "digest": "0cf9e335bc74b155af2f0f8a2c40126ddb740e77ef72a7fcb20f96c890f80740"
+        },
+        {
+            "set_code": "MKM",
+            "etag": "5b730b02b635ae3c6f6b7bfabf4d2fa7-27",
+            "digest": "8b6b57bb3d3c6779d4aa327210d7672910ab1802ce273f1c279464d27bee8ad9"
+        },
+        {
+            "set_code": "MSH",
+            "etag": "9488e698a1b90a8b80822bd3f5bfe7c3-13",
+            "digest": "ab7a1ce519ed92ae207376fb085ff415e61ecb6de15cf8ea30fa936c4e39dce1"
+        },
+        {
+            "set_code": "OTJ",
+            "etag": "82d2e8dca8f32f5cf53d24b81ab1cb7e-37",
+            "digest": "e5e14f7754a921411338a62e02c24b0d38e19eef639d6f5371b95b0635de25ad"
+        },
+        {
+            "set_code": "SOS",
+            "etag": "69891b4e4735070327c68bab2b461274-20",
+            "digest": "f3991cf87477bcb5b51fb8156dc9e868c2eedbfb2bfd4c7c9a93594376f4e3ed"
+        },
+        {
+            "set_code": "TDM",
+            "etag": "0d683718158cd14fb2e71cd19568c3f2-18",
+            "digest": "4e97bd5638feb1b3723f402c56156def045a424496bcc708aac76d0a541389fc"
+        },
+        {
+            "set_code": "TLA",
+            "etag": "9410ca65896b7e2b3d7453e72be65062-19",
+            "digest": "ce970ed6237cdbe0d2fb683015d3936a4a7f0d2e21b01ff602a0b759fe95a71a"
+        },
+        {
+            "set_code": "TMT",
+            "etag": "f235860efeba2772f55217fbdaab05bf-6",
+            "digest": "99a13b76387af70eb30881c25b50444f5eb428cad58264cb17518167a7955a7a"
+        },
+        {
+            "set_code": "TRK",
+            "etag": "f66efca5dddea1ac0fda2a17e445372d-5",
+            "digest": "1b8fa06d2ed4c166629fbf41bcd029ff9aebdb4d09c8857b04bd693ec2a19a38"
+        }
+    ]
+}

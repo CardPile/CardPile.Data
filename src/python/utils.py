@@ -58,3 +58,7 @@ def max_packs():
 
 def max_picks():
   return 14
+
+
+def max_picks_pick_two():
+  return 7

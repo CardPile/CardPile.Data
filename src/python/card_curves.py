@@ -50,9 +50,9 @@ POOL_PHI = 0.94
 ANCHOR_COLUMNS = MEAN3_COLUMNS + ["anchor_pool"]
 
 
-def card_pool(name, card_set_code, is_bonus_sheet, set_code, set_jsons):
+def card_pool(name, card_set_code, is_bonus_sheet, set_code, set_jsons, event_type):
   try:
-    f = card_frequencies.get_card_frequency({"name": name, "set_code": card_set_code, "is_bonus_sheet": is_bonus_sheet}, set_code, set_jsons)
+    f = card_frequencies.get_card_frequency({"name": name, "set_code": card_set_code, "is_bonus_sheet": is_bonus_sheet}, set_code, set_jsons, event_type)
   except ValueError:
     return None
 
@@ -64,7 +64,7 @@ def card_pool(name, card_set_code, is_bonus_sheet, set_code, set_jsons):
   return f"{card_set_code}|{is_bonus_sheet}|{front['rarity']}|{f:.9f}|{len(on_sheets)}|{'Land' in front.get('types', [])}"
 
 
-def with_pooled_anchor(set_df, set_code):
+def with_pooled_anchor(set_df, set_code, event_type):
   packs = range(1, utils.max_packs() + 1)
   scales = numpy.array([set_df[f"anchor_scale_p{p}"][0] for p in packs])
   raw = set_df.select([f"anchor_raw_P{p}P1" for p in packs]).to_numpy().astype(float)
@@ -78,7 +78,7 @@ def with_pooled_anchor(set_df, set_code):
     for code in (set_code, card_set_code):
       if code not in set_jsons:
         set_jsons[code] = mtgjson.get_set_json(code)
-    pools.append(card_pool(name, card_set_code, is_bonus_sheet, set_code, set_jsons))
+    pools.append(card_pool(name, card_set_code, is_bonus_sheet, set_code, set_jsons, event_type))
 
   pools = numpy.array(pools, dtype=object)
 
@@ -166,8 +166,8 @@ def pick_counts(set_df):
                                    for k in range(1, utils.max_picks() + 1)], axis=1) for p in range(1, utils.max_packs() + 1)], axis=1)
 
 
-def with_card_curves(set_df, set_code):
-  set_df = with_pooled_anchor(with_mean3_anchor(set_df, set_code), set_code)
+def with_card_curves(set_df, set_code, event_type):
+  set_df = with_pooled_anchor(with_mean3_anchor(set_df, set_code), set_code, event_type)
   curves = sanitised_curves(pick_counts(set_df), *anchor_parts(set_df))
   return set_df.with_columns(*[polars.Series(f"P{p}P{k}", curves[:, p - 1, k - 1])
                                for p in range(1, utils.max_packs() + 1) for k in range(1, utils.max_picks() + 1)])
