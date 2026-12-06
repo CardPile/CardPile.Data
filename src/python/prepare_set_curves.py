@@ -158,6 +158,11 @@ def check_set_curves(frame, set_code, event_type):
   assert (numpy.abs(shares[..., 0] - 1) < 1e-9).all() and (shares >= 0).all() and (numpy.diff(shares, axis=-1) <= 1e-9).all(), f"{set_code}: shares that do not start at 1 and fall"
 
 
+def report_up_to_date_sets(sets, event_type):
+  for set_code in sets:
+    print(f"Skipping up-to-date set {set_code} for event type {event_type}")
+
+
 def fetch_sets(output_dir, sets, event_type):
   if len(sets) == 0:
     return {}
@@ -237,6 +242,8 @@ def main():
   manifest_datasets = load_manifest(args.output_dir, event_type)
 
   (not_up_to_date_sets, up_to_date_sets, removed_sets) = filter_valid_datasets(public_datasets, manifest_datasets)
+
+  report_up_to_date_sets(up_to_date_sets, event_type)
 
   not_up_to_date_sets = fetch_sets(args.output_dir, not_up_to_date_sets, event_type)
 
