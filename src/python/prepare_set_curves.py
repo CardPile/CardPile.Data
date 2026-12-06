@@ -17,6 +17,8 @@ from spells.enums import View
 
 import card_curve_noise
 import card_curves
+import card_frequencies
+import mtgjson
 import utils
 
 OUTPUT_DIR = "set_curve_data"
@@ -143,9 +145,32 @@ def filter_valid_datasets(public_datasets, manifest_datasets):
   return (new_sets | not_up_to_date_sets, up_to_date_sets, removed_sets)
 
 
+def repair_card_file(set_code):
+  path = spells.cache.data_file_path(set_code, View.CARD)
+  card_file = polars.read_parquet(path)
+  unknown = card_file.filter(polars.col("set_code") == "")["name"]
+  if unknown.is_empty():
+    return
+
+  oracle_names = {}
+  for code in card_frequencies.draft_booster(mtgjson.get_set_json(set_code))["sourceSetCodes"]:
+    for card in mtgjson.get_set_json(code)["data"]["cards"]:
+      printed_name = card.get("facePrintedName") or card.get("printedName")
+      if printed_name:
+        oracle_names.setdefault(printed_name, card.get("faceName") or card["name"])
+
+  printed = unknown.filter(unknown.is_in(list(oracle_names)))
+  if printed.is_empty():
+    return
+
+  found = cards.card_df(set_code, [oracle_names[name] for name in printed]).with_columns(printed)
+  card_file.update(found, on="name").write_parquet(path)
+
+
 def download_set(set_code, event_type):
   external.download_data_set(set_code, View.DRAFT, event_type=event_type)
   cards.write_card_file(set_code, cards.names_from_parquet(set_code, event_type))
+  repair_card_file(set_code)
 
 
 def check_set_curves(frame, set_code, event_type):

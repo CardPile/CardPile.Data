@@ -79,6 +79,16 @@ def disambiguate_reversible_card_printings(card_json):
   return name
 
 
+def card_names(card_json):
+  names = {disambiguate_reversible_card_printings(card_json), card_json.get("faceName"), card_json.get("printedName"), card_json.get("facePrintedName")}
+  return names - {None}
+
+
+def draft_booster(set_json):
+  boosters = set_json["data"]["booster"]
+  return boosters["play"] if "play" in boosters else boosters["arena"]
+
+
 def sheet_kind(sheet_name, sheet, set_of_uuid, main_set_code):
   lowered = sheet_name.lower()
   if "land" in lowered or "basic" in lowered:
@@ -91,35 +101,37 @@ def sheet_kind(sheet_name, sheet, set_of_uuid, main_set_code):
 
 
 def get_card_frequency(card_desc, main_set_code, set_jsons, event_type):
-  # Expected number of copies of the card per main_set_code play booster in event_type event
+  # Expected number of copies of the card per main_set_code draft booster in event_type event
 
   card_name = card_desc["name"]
   set_code = card_desc["set_code"]
 
   printing = {}  # Maps uuid -> (set code, card name, rarity)
+  names = {}     # Maps uuid -> the names 17lands may give it
   basic = set()  # Names of basic lands
   for code in {main_set_code, set_code}:
     for card_json in set_jsons[code]["data"]["cards"]:
       printing[card_json["uuid"]] = (code, disambiguate_reversible_card_printings(card_json), card_json["rarity"])
+      names[card_json["uuid"]] = card_names(card_json)
 
       if "Basic" in card_json.get("supertypes", []):
         basic.add(disambiguate_reversible_card_printings(card_json))
 
-  own = {card_json["uuid"] for card_json in set_jsons[set_code]["data"]["cards"]
-         if disambiguate_reversible_card_printings(card_json) == card_name or card_json.get("faceName") == card_name}
+  own = {card_json["uuid"] for card_json in set_jsons[set_code]["data"]["cards"] if card_name in names[card_json["uuid"]]}
   if not own:
     raise ValueError(f"No MTGJSON printing of {card_name} in {set_code}")
 
   own_names = {printing[uuid][1] for uuid in own}
 
-  play_booster_json = set_jsons[main_set_code]["data"]["booster"]["play"]
-  sheets = play_booster_json["sheets"]
+  booster_json = draft_booster(set_jsons[main_set_code])
+  sheets = booster_json["sheets"]
   set_of_uuid = {uuid: info[0] for uuid, info in printing.items()}
   kinds = {name: sheet_kind(name, sheet, set_of_uuid, main_set_code) for name, sheet in sheets.items()}
   on_rarity_sheet = {printing[uuid][1] for name, sheet in sheets.items() if kinds[name] == "rarity"
                      for uuid in sheet["cards"] if uuid in printing}
 
-  land_slot = {name for code, name, _ in printing.values() if code == main_set_code and is_in_arena_draft_pack_land_slot(name, code, event_type)}
+  land_slot = {name for uuid, (code, name, _) in printing.items()
+               if code == main_set_code and any(is_in_arena_draft_pack_land_slot(n, code, event_type) for n in names[uuid])}
   joins_land_slot = land_slot & on_rarity_sheet
 
   draw_probability = {}  # Maps sheet -> probability of drawing the requested card from it
@@ -165,7 +177,7 @@ def get_card_frequency(card_desc, main_set_code, set_jsons, event_type):
           continue
 
         mass += weight
-        if is_in_arena_draft_packs(name, main_set_code, event_type) and name not in land_slot:
+        if any(is_in_arena_draft_packs(n, main_set_code, event_type) for n in names[uuid]) and name not in land_slot:
           members.add(name)
 
       if not own_names & members:
@@ -179,9 +191,9 @@ def get_card_frequency(card_desc, main_set_code, set_jsons, event_type):
   if not draw_probability:
     raise ValueError(f"{card_name} ({set_code}) gets no draw from any sheet of the {main_set_code} play booster")
 
-  total_booster_weight = play_booster_json["boostersTotalWeight"]
+  total_booster_weight = booster_json["boostersTotalWeight"]
   result = 0.0
-  for booster_layout in play_booster_json["boosters"]:
+  for booster_layout in booster_json["boosters"]:
     for sheet_name, count in booster_layout["contents"].items():
       result += count * booster_layout["weight"] * draw_probability.get(sheet_name, 0.0) / total_booster_weight
 

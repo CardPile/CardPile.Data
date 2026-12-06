@@ -51,7 +51,9 @@ jobs:
           echo $$ | sudo tee "$CG/cgroup.procs" > /dev/null
 
           cd src/python
-          python prepare_set_curves.py ../../set_curve_data
+          python prepare_set_curves.py --event-type PremierDraft ../../set_curve_data
+          python prepare_set_curves.py --event-type TradDraft ../../set_curve_data
+          python prepare_set_curves.py --event-type PickTwoDraft ../../set_curve_data
 
       - name: Commit and push if changes exist
         run: |

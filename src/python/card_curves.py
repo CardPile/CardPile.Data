@@ -58,10 +58,9 @@ def card_pool(name, card_set_code, is_bonus_sheet, set_code, set_jsons, event_ty
   except ValueError:
     return None
 
-  printings = [card for card in set_jsons[card_set_code]["data"]["cards"]
-               if card_frequencies.disambiguate_reversible_card_printings(card) == name or card.get("faceName") == name]
+  printings = [card for card in set_jsons[card_set_code]["data"]["cards"] if name in card_frequencies.card_names(card)]
   front = ([card for card in printings if card.get("side") in (None, "a")] or printings)[0]
-  sheets = set_jsons[set_code]["data"]["booster"]["play"]["sheets"].values()
+  sheets = card_frequencies.draft_booster(set_jsons[set_code])["sheets"].values()
   on_sheets = {card["number"] for card in printings if any(card["uuid"] in sheet["cards"] for sheet in sheets)}
   return f"{card_set_code}|{is_bonus_sheet}|{front['rarity']}|{f:.9f}|{len(on_sheets)}|{'Land' in front.get('types', [])}"
 
