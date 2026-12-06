@@ -46,7 +46,7 @@ def set_curves(set_code, event_type):
 
   pooled = card_curves.with_card_curves(every_card, set_code, event_type)
   curves = pooled.filter(utils.default_card_population_filter())
-  cleaned = card_curves.pick_counts(curves)
+  cleaned = card_curves.pick_counts(curves, event_type)
 
   first = cleaned[..., :1]
   with numpy.errstate(divide="ignore", invalid="ignore"):
@@ -55,7 +55,7 @@ def set_curves(set_code, event_type):
   point, replicates, _ = card_curve_noise.replicate_curves(pooled, every_card, set_code, event_type, keep=curves)
   _, _, share_sd = card_curve_noise.curve_sigmas(point, replicates)
 
-  packs, picks = range(1, utils.max_packs() + 1), range(1, utils.max_picks() + 1)
+  packs, picks = range(1, utils.max_packs() + 1), range(1, utils.max_picks(event_type) + 1)
   return curves.select(KEY).with_columns(
     *[polars.Series(f"P{p}P1", cleaned[:, p - 1, 0]) for p in packs],
     *[polars.Series(f"P{p}P{k}N", shares[:, p - 1, k - 1]).fill_nan(None) for p in packs for k in picks],
@@ -148,8 +148,8 @@ def download_set(set_code, event_type):
   cards.write_card_file(set_code, cards.names_from_parquet(set_code, event_type))
 
 
-def check_set_curves(frame, set_code):
-  packs, picks = range(1, utils.max_packs() + 1), range(1, utils.max_picks() + 1)
+def check_set_curves(frame, set_code, event_type):
+  packs, picks = range(1, utils.max_packs() + 1), range(1, utils.max_picks(event_type) + 1)
   values = frame.drop(KEY).to_numpy().astype(float)
   assert numpy.isfinite(values).all(), f"{set_code}: missing or infinite values"
   assert (frame.select([f"P{p}P1" for p in packs]).to_numpy() > 0).all(), f"{set_code}: a card with no pick-1 copies"
@@ -171,7 +171,7 @@ def fetch_sets(output_dir, sets, event_type):
     print(f"Calculating {event_type} curves for {set_code}")
     frame = set_curves(set_code, event_type)
 
-    check_set_curves(frame, set_code)
+    check_set_curves(frame, set_code, event_type)
 
     frame_path = draft_type_dir(output_dir, event_type) / f"{set_code}.parquet"
     frame.write_parquet(frame_path)
@@ -229,9 +229,6 @@ def main():
                       help="The draft type to compute the curves of (default: %(default)s)")
   args = parser.parse_args()
   event_type = args.event_type
-
-  if event_type == EventType.PICK_TWO:
-    parser.error("Pick-Two curves are not supported yet")
 
   os.makedirs(draft_type_dir(args.output_dir, event_type), exist_ok=True)
 

@@ -15,18 +15,20 @@ def pack_pick_filter_spec(pack, pick):
   return {"$and": [{spells.ColName.PACK_NUM: pack}, {spells.ColName.PICK_NUM: pick}]}
 
 
-picksext = {
-  f'P{pack}P{pick}': spells.ColSpec(
-    col_type = spells.ColType.AGG,
-    expr = polars.col('pack_card')
-  ) for pack in range(1, utils.max_packs() + 1) for pick in range(1, utils.max_picks() + 1)
-}
+def picks_extension(event_type):
+  return {
+    f'P{pack}P{pick}': spells.ColSpec(
+      col_type = spells.ColType.AGG,
+      expr = polars.col('pack_card')
+    ) for pack in range(1, utils.max_packs() + 1) for pick in range(1, utils.max_picks(event_type) + 1)
+  }
 
 
 def pick_count_frames(set_code, event_type):
+  picksext = picks_extension(event_type)
   frames = []
   for pack in range(1, utils.max_packs() + 1):
-    for pick in range(1, utils.max_picks() + 1):
+    for pick in range(1, utils.max_picks(event_type) + 1):
       new_frame = spells.summon(set_code,
                                 columns=[spells.ColName.SET_CODE, spells.ColName.IS_BONUS_SHEET, f"P{pack}P{pick}"],
                                 filter_spec=pack_pick_filter_spec(pack, pick),
@@ -161,13 +163,13 @@ def anchor_parts(set_df):
   return scales, usable, pools
 
 
-def pick_counts(set_df):
+def pick_counts(set_df, event_type):
   return numpy.stack([numpy.stack([set_df[f"P{p}P{k}"].cast(polars.Float64).fill_null(0).to_numpy()
-                                   for k in range(1, utils.max_picks() + 1)], axis=1) for p in range(1, utils.max_packs() + 1)], axis=1)
+                                   for k in range(1, utils.max_picks(event_type) + 1)], axis=1) for p in range(1, utils.max_packs() + 1)], axis=1)
 
 
 def with_card_curves(set_df, set_code, event_type):
   set_df = with_pooled_anchor(with_mean3_anchor(set_df, set_code), set_code, event_type)
-  curves = sanitised_curves(pick_counts(set_df), *anchor_parts(set_df))
+  curves = sanitised_curves(pick_counts(set_df, event_type), *anchor_parts(set_df))
   return set_df.with_columns(*[polars.Series(f"P{p}P{k}", curves[:, p - 1, k - 1])
-                               for p in range(1, utils.max_packs() + 1) for k in range(1, utils.max_picks() + 1)])
+                               for p in range(1, utils.max_packs() + 1) for k in range(1, utils.max_picks(event_type) + 1)])

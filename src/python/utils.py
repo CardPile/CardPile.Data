@@ -1,4 +1,5 @@
 import polars
+from spells.enums import EventType
 
 # 17lands ships a few cards with bad data. Used to give them a real name, set code and bonus-sheet flag back in repair_broken_cards.
 BROKEN_17LANDS_CARDS = {
@@ -56,9 +57,6 @@ def max_packs():
   return 3
 
 
-def max_picks():
-  return 14
-
-
-def max_picks_pick_two():
-  return 7
+def max_picks(event_type):
+  # A Pick-Two drafter takes two cards a pick, so a 14-card pack lasts 7 picks
+  return 7 if event_type == EventType.PICK_TWO else 14

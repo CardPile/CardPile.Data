@@ -14,7 +14,7 @@ DRAFT_BOOT_SEED = 1234
 
 
 def replicate_curves(set_df, raw_counts, set_code, event_type, keep):
-  packs, picks = utils.max_packs(), utils.max_picks()
+  packs, picks = utils.max_packs(), utils.max_picks(event_type)
   key = ["name", "set_code", "is_bonus_sheet"]
   cards = set_df.select(key)
   n = cards.height
@@ -49,12 +49,12 @@ def replicate_curves(set_df, raw_counts, set_code, event_type, keep):
       unit[:, pack, pick] = copies.sum(axis=0)
     del rows
 
-  worst = numpy.abs(unit - card_curves.pick_counts(cards.join(raw_counts, on=key, how="left", maintain_order="left"))).max()
+  worst = numpy.abs(unit - card_curves.pick_counts(cards.join(raw_counts, on=key, how="left", maintain_order="left"), event_type)).max()
   assert worst == 0, f"{set_code}: the logs with every weight 1 miss the spells counts by up to {worst}"
 
   scales, usable, pools = card_curves.anchor_parts(set_df)
   point = card_curves.sanitised_curves(unit, scales, usable, pools)
-  stored = card_curves.pick_counts(set_df)
+  stored = card_curves.pick_counts(set_df, event_type)
   worst = (numpy.abs(point - stored) / numpy.maximum(stored, 1.0)).max()
   assert worst < 1e-9, f"{set_code}: the bootstrap's pipeline misses the stored curves by up to {worst:.3g} (relative)"
 
