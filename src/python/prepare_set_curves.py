@@ -77,6 +77,11 @@ def get_set_etag(url):
   return response.headers["ETag"].strip('"')
 
 
+def get_accepted_event_types(event_type):
+  if event_type == EventType.PREMIER:
+    return [EventType.PREMIER, EventType.PREMIER_COMBINED]
+  return [event_type]
+
 @functools.cache
 def get_public_datasets(event_type):
     url = "https://www.17lands.com/api/public_datasets"
@@ -87,6 +92,8 @@ def get_public_datasets(event_type):
     response.raise_for_status()
 
     data = json.loads(response.content)
+
+    accepted_event_types = get_accepted_event_types(event_type)
 
     result = {}
     for entry in data:
@@ -102,13 +109,16 @@ def get_public_datasets(event_type):
         # Special case for PIO
         continue
 
-      if set_type != event_type:
+      if set_type not in accepted_event_types:
         continue
 
       if last_updated <= cutoff:
         continue
 
-      result[set_code] = get_set_etag(entry['urls']['draft'])
+      if set_code in result and set_type != EventType.PREMIER_COMBINED:
+        continue
+
+      result[set_code] = (get_set_etag(entry['urls']['draft']), EventType(set_type))
 
     return result
 
@@ -142,10 +152,10 @@ def filter_valid_datasets(public_datasets, manifest_datasets):
   removed_sets = {k: manifest_datasets[k] for k in manifest_datasets if k not in public_datasets}
 
   common_sets = public_datasets.keys() & manifest_datasets.keys()
-  up_to_date_sets = {k: manifest_datasets[k] for k in common_sets if manifest_datasets[k][0] == public_datasets[k]}
+  up_to_date_sets = {k: manifest_datasets[k] for k in common_sets if manifest_datasets[k][0] == public_datasets[k][0]}
 
-  not_up_to_date_sets = {k: (public_datasets[k], manifest_datasets[k][1]) for k in common_sets if manifest_datasets[k][0] != public_datasets[k]}
-  new_sets = {k: (public_datasets[k], 0) for k in public_datasets if k not in manifest_datasets}
+  not_up_to_date_sets = {k: (public_datasets[k][0], public_datasets[k][1], manifest_datasets[k][1]) for k in common_sets if manifest_datasets[k][0] != public_datasets[k][0]}
+  new_sets = {k: (public_datasets[k][0], public_datasets[k][1], 0) for k in public_datasets if k not in manifest_datasets}
 
   return (new_sets | not_up_to_date_sets, up_to_date_sets, removed_sets)
 
@@ -203,15 +213,15 @@ def fetch_sets(output_dir, sets, event_type):
     return {}
 
   result = {}
-  for set_code in sets:
-    print(f"Fetching {event_type} data for set {set_code}")
+  for set_code, (etag, set_event_type, _) in sets.items():
+    print(f"Fetching {set_event_type} ({event_type}) data for set {set_code}")
 
-    download_set(set_code, event_type)
+    download_set(set_code, set_event_type)
 
-    print(f"Calculating {event_type} curves for {set_code}")
-    frame = set_curves(set_code, event_type)
+    print(f"Calculating {set_event_type} ({event_type}) curves for {set_code}")
+    frame = set_curves(set_code, set_event_type)
 
-    check_set_curves(frame, set_code, event_type)
+    check_set_curves(frame, set_code, set_event_type)
 
     frame_path = draft_type_dir(output_dir, event_type) / f"{set_code}.parquet"
     frame.write_parquet(frame_path)
@@ -227,9 +237,9 @@ def fetch_sets(output_dir, sets, event_type):
       print(f"'spells remove' command failed with exit code {e.returncode}")
       print(f"Error message: {e.stderr}")
 
-    print(f"Data for set {set_code} ready with ETag {sets[set_code][0]} and digest {digest}")
+    print(f"Data for set {set_code} ready with ETag {etag} and digest {digest}")
 
-    result[set_code] = (sets[set_code][0], digest)
+    result[set_code] = (etag, digest)
 
   return result
 
