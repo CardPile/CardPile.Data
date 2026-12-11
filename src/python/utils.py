@@ -58,5 +58,12 @@ def max_packs():
 
 
 def max_picks(event_type):
-  # A Pick-Two drafter takes two cards a pick, so a 14-card pack lasts 7 picks
   return 7 if event_type == EventType.PICK_TWO else 14
+
+
+def wheel_offset(event_type):
+  return 4 if event_type == EventType.PICK_TWO else 8
+
+
+def wheel_picks(event_type):
+  return max_picks(event_type) - wheel_offset(event_type)

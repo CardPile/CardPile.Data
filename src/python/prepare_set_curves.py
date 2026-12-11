@@ -18,6 +18,7 @@ from spells.enums import View
 import card_curve_noise
 import card_curves
 import card_frequencies
+import card_wheel
 import mtgjson
 import utils
 
@@ -56,12 +57,16 @@ def set_curves(set_code, event_type):
 
   point, replicates, _ = card_curve_noise.replicate_curves(pooled, every_card, set_code, event_type, keep=curves)
   _, _, share_sd = card_curve_noise.curve_sigmas(point, replicates)
+  wheel_passed, wheel_hit = card_wheel.wheel_counts(curves, set_code, event_type)
 
   packs, picks = range(1, utils.max_packs() + 1), range(1, utils.max_picks(event_type) + 1)
+  wpicks = range(1, utils.wheel_picks(event_type) + 1)
   return curves.select(KEY).with_columns(
     *[polars.Series(f"P{p}P1", cleaned[:, p - 1, 0]) for p in packs],
     *[polars.Series(f"P{p}P{k}N", shares[:, p - 1, k - 1]).fill_nan(None) for p in packs for k in picks],
     *[polars.Series(f"sigma_P{p}P{k}N", share_sd[:, p - 1, k - 1]) for p in packs for k in picks[1:]],
+    *[polars.Series(f"wheel_passed_P{p}P{k}", wheel_passed[:, p - 1, k - 1], dtype=polars.Int32) for p in packs for k in wpicks],
+    *[polars.Series(f"wheel_hit_P{p}P{k}", wheel_hit[:, p - 1, k - 1], dtype=polars.Int32) for p in packs for k in wpicks],
   ).sort(KEY)
 
 
@@ -181,6 +186,11 @@ def check_set_curves(frame, set_code, event_type):
 
   shares = numpy.stack([frame.select([f"P{p}P{k}N" for k in picks]).to_numpy() for p in packs], axis=1)
   assert (numpy.abs(shares[..., 0] - 1) < 1e-9).all() and (shares >= 0).all() and (numpy.diff(shares, axis=-1) <= 1e-9).all(), f"{set_code}: shares that do not start at 1 and fall"
+
+  wpicks = range(1, utils.wheel_picks(event_type) + 1)
+  wheel_passed = numpy.stack([frame.select([f"wheel_passed_P{p}P{k}" for k in wpicks]).to_numpy() for p in packs], axis=1)
+  wheel_hit = numpy.stack([frame.select([f"wheel_hit_P{p}P{k}" for k in wpicks]).to_numpy() for p in packs], axis=1)
+  assert (wheel_hit >= 0).all() and (wheel_hit <= wheel_passed).all(), f"{set_code}: wheel hits outside [0, wheel_passed]"
 
 
 def report_up_to_date_sets(sets, event_type):
