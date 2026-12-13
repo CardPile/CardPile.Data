@@ -3,9 +3,14 @@ from spells.enums import EventType
 
 # 17lands ships a few cards with bad data. Used to give them a real name, set code and bonus-sheet flag back in repair_broken_cards.
 BROKEN_17LANDS_CARDS = {
-  ("TMT", "Bespoke B?"): ("Bespoke Bō", "TMT", False),
   ("MKM", "Evolutionary Leap"): ("Evolutionary Leap", "ORI", True),
   ("MKM", "Possibility Storm"): ("Possibility Storm", "DGM", True),
+}
+
+# MTGJSON has names that differ from the Arena/17lands name (keep the 17lands name, look up metadata under the MTGJSON name).
+BROKEN_MTGJSON_CARDS = {
+  ("TMT", "Bespoke B?"): ("Bespoke Bō", "TMT", False),
+  ("TRK", "All Good Things . . ."): ("All Good Things...", "TRK", False),
 }
 
 
@@ -20,11 +25,19 @@ def sanitize_data_frame(df):
 def repair_broken_cards(df, set_code):
   import mtgjson
 
-  for (drafted_in, broken_name), (name, card_set_code, is_bonus_sheet) in BROKEN_17LANDS_CARDS.items():
+  entries = [
+    (drafted_in, broken_name, name, name, card_set_code, is_bonus_sheet)
+    for (drafted_in, broken_name), (name, card_set_code, is_bonus_sheet) in BROKEN_17LANDS_CARDS.items()
+  ] + [
+    (drafted_in, arena_name, mtgjson_name, arena_name, card_set_code, is_bonus_sheet)
+    for (drafted_in, arena_name), (mtgjson_name, card_set_code, is_bonus_sheet) in BROKEN_MTGJSON_CARDS.items()
+  ]
+
+  for drafted_in, source_name, mtgjson_name, target_name, card_set_code, is_bonus_sheet in entries:
     if drafted_in != set_code:
       continue
 
-    broken = polars.col("name") == broken_name
+    broken = polars.col("name") == source_name
 
     if "set_code" in df.columns:
       broken = broken & (polars.col("set_code").is_null() | (polars.col("set_code") == ""))
@@ -33,9 +46,9 @@ def repair_broken_cards(df, set_code):
       continue
 
     front = next(card for card in mtgjson.get_set_json(card_set_code)["data"]["cards"]
-                 if card["name"] == name and card.get("side", "a") == "a")
+                 if card["name"] == mtgjson_name and card.get("side") in (None, "a"))
 
-    values = {"name": name,
+    values = {"name": target_name,
               "set_code": card_set_code,
               "is_bonus_sheet": is_bonus_sheet,
               "rarity": front["rarity"],

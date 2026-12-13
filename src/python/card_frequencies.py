@@ -81,7 +81,12 @@ def disambiguate_reversible_card_printings(card_json):
 
 def card_names(card_json):
   names = {disambiguate_reversible_card_printings(card_json), card_json.get("faceName"), card_json.get("printedName"), card_json.get("facePrintedName")}
-  return names - {None}
+  names.discard(None)
+  card_set_code = card_json.get("setCode")
+  for (_, arena_name), (mtgjson_name, broken_set_code, _) in utils.BROKEN_MTGJSON_CARDS.items():
+    if card_set_code == broken_set_code and mtgjson_name in names:
+      names.add(arena_name)
+  return names
 
 
 def draft_booster(set_json):
