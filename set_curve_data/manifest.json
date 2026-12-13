@@ -83,12 +83,12 @@
         {
             "set_code": "TMT",
             "etag": "f235860efeba2772f55217fbdaab05bf-6",
-            "digest": "67f5a09c7fed6c08982dcc33a297c7cb537632a250e0f5413fb76d9c83a9dcb0"
+            "digest": "48749ccaf2abe22eb4a20042086af6fc7b95c5dd96e1f91c29f8611dba0cfa22"
         },
         {
             "set_code": "TRK",
             "etag": "eae0861e2da39c7e52450f7c14d53408-8",
-            "digest": "3ce8e4d675fbb81cbcbfd2e9531bdff7692d459daf43dce0d6501272505df9fb"
+            "digest": "d7e8c6582740a7e8e005983661f6fc27b93d50a9caf1dd7ae291429620c62af7"
         }
     ],
     "traditional": [
@@ -175,12 +175,12 @@
         {
             "set_code": "TMT",
             "etag": "18e3fe174f5389a76983f9a6f48cd042",
-            "digest": "c7772b1e5661cd019d5cb2168595cfbdf8d4ef833388ed4dceb4fd1bbaf96e3b"
+            "digest": "c370f66b78213074745b45c4b8fe4b1c170ed4788a88772b5acc347bb9e9d235"
         },
         {
             "set_code": "TRK",
             "etag": "4235178c67a3c38ec739a9a3a633a051",
-            "digest": "a636115cb2d2f9162be5fe39ce6e4673c400ae5c68167902d1d8ae65ed01f2de"
+            "digest": "83bde0104336f581c9325c6211e2bd66781e93729e46ee698f4a12b39c7bda56"
         }
     ],
     "pick-2": [
@@ -207,7 +207,7 @@
         {
             "set_code": "TRK",
             "etag": "66a93219ff4e096a8f60a119450b56d3-3",
-            "digest": "dfed152376144b35a7fd1d0be3a152125731fbfb0953c7d69c5b203dd55c6327"
+            "digest": "8e3bb38ddd8d6ab1eeea1108bd198a364583153565903fbeb26bcae49acdb3e9"
         }
     ]
 }
