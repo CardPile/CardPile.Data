@@ -37,8 +37,8 @@
         },
         {
             "set_code": "FRA",
-            "etag": "25d679d015c75f2ff4ca9e8ca45dea7e-15",
-            "digest": "5e7e1848f56003856fa5868cd9d988ef10dc79b7d9bb918bded8efbd199c53c0"
+            "etag": "7602ee77dda0adb9bba80b0ec26ee03e-18",
+            "digest": "62781e6dea65aa1792c032fbf6fbf160fca8454f8ece1214b5611454850db607"
         },
         {
             "set_code": "HOB",
@@ -129,8 +129,8 @@
         },
         {
             "set_code": "FRA",
-            "etag": "b63d4b78b9856173e2cf148116a14b20-2",
-            "digest": "b00e0099e39e19fd4a3e197c31a9700d8ed488c5606d7f3fec3b41b226755067"
+            "etag": "1975a6167c4003083086108b70f7c595-2",
+            "digest": "6bbc0f030a2b63fd58a92a95961af7417561ce0741e47e1f8ee6b30f225c9cbd"
         },
         {
             "set_code": "HOB",
@@ -186,8 +186,8 @@
     "pick-2": [
         {
             "set_code": "FRA",
-            "etag": "665563e3c653322e5a7852204952c30b-5",
-            "digest": "08357eb889a5cc360b716ec909f2e97f9ae1148b3b4d54223998a7b9584f52ac"
+            "etag": "108150e4d999fa2093d16bf8405985f5-7",
+            "digest": "1a351a8453a1c47c88130d5c91bc01cb3ffedc1c431d7a1e587f60d26c27e3de"
         },
         {
             "set_code": "HOB",
